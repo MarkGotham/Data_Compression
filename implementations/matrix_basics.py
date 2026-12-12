@@ -6,16 +6,16 @@
 import numpy as np
 
 
-def get_m_n(a: np.array) -> tuple:
+def get_m_n(a: np.ndarray) -> tuple:
     """
-    Get the m and n dimensions of a 1- or 2-D array.
+    Get the m (rows) and n (columns) dimensions of a 1- or 2-D array.
+    A 1-D array is treated as a single column, so has shape (m, 1).
 
-    >>> a = np.array([[1.,  1.,  1.,  1.,  1.], [1.,  1.,  1.,  1.,  1.], [1.,  1.,  1.,  1.,  1.]])
+    >>> a = np.ones((3, 5))
     >>> get_m_n(a)
     (3, 5)
 
-    >>> one_by_n = np.array([1, 2, 3, 4, 5, 6])
-    >>> get_m_n(one_by_n)
+    >>> get_m_n(np.array([1, 2, 3, 4, 5, 6]))
     (6, 1)
     """
 
@@ -31,12 +31,12 @@ def get_m_n(a: np.array) -> tuple:
     return m, n
 
 
-def pad_2x2(a: np.array) -> np.array:
+def pad_2x2(a: np.ndarray) -> np.ndarray:
     """
-    Pad an array to double the length and width (4x total)
+    Pad a 2-D array to double the length and width (4x total)
     with zeros to the right and below.
 
-    Note the double [[]].
+    Note the double [[]]: the input must be 2-D.
 
     >>> pad_2x2(np.array([[1, 0]]))
     array([[1, 0, 0, 0],
@@ -54,23 +54,31 @@ def pad_2x2(a: np.array) -> np.array:
            [0, 0, 0, 0],
            [0, 0, 0, 0]])
 
+    >>> pad_2x2(np.array([1, 0]))
+    Traceback (most recent call last):
+    ...
+    ValueError: Expected a 2-D array (for 1-D data, use e.g. a.reshape(1, -1))
+
     :param a: Input array
     :return: expanded array
     """
-    x, y = get_m_n(a)
+    if a.ndim != 2:
+        raise ValueError("Expected a 2-D array (for 1-D data, use e.g. a.reshape(1, -1))")
+    m, n = get_m_n(a)  # rows, columns (not Cartesian x, y)
     return np.pad(
         a,
-        [(0, x), (0, y)],  # add below and right
+        [(0, m), (0, n)],  # add below and right
         mode='constant',
         constant_values=0
     )
 
 
-def back_to_half(a: np.array) -> np.array:
+def back_to_half(a: np.ndarray) -> np.ndarray:
     """
-    Reduce an array to half the length and width (1/4 total),
+    Reduce a 2-D array to half the length and width (1/4 total),
     taking the top and left most block
-    (complements `pad_2x2`)
+    (complements `pad_2x2`).
+    For odd dimensions, the result is rounded down.
 
     >>> a = np.array([[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]])
     >>> back_to_half(a)
@@ -93,20 +101,22 @@ def back_to_half(a: np.array) -> np.array:
     array([[1, 0],
            [0, 1]])
 
-    >>> assert halved.all() == a.all()
-
+    >>> np.array_equal(halved, a)
+    True
 
     :param a: Input (larger) array
     :return: smaller array
     """
-    x, y = get_m_n(a)
-    return a[0:int(x/2), 0:int(y/2)]
+    if a.ndim != 2:
+        raise ValueError("Expected a 2-D array")
+    m, n = get_m_n(a)
+    return a[0:m // 2, 0:n // 2]
 
 
 def array_subtraction(
-    a: np.array = np.array([[1, 2], [3, 4]]),
+    a: np.ndarray = np.array([[1, 2], [3, 4]]),
     n: int = 2
-) -> np.array:
+) -> np.ndarray:
     """
     >>> array_subtraction()
     array([[-1,  0],
@@ -116,17 +126,19 @@ def array_subtraction(
 
 
 def dot_from_scratch(
-        a: np.array,
-        b: np.array
-) -> np.array:
+        a: np.ndarray,
+        b: np.ndarray
+) -> float:
     """
-    Simple demonstration of the dot product from scratch on two N-by-one arrays.
+    Simple demonstration of the dot product from scratch on two vectors (1-D arrays):
+    the sum of the element-wise products.
+    For 2-D arrays, see `matmul_from_scratch`.
 
     >>> a = np.array([1, 2, 3, 4])
     >>> b = np.array([5, -6, 7, -8])
 
     >>> s = dot_from_scratch(a, b)
-    >>> s
+    >>> int(s)
     -18
 
     >>> np.allclose(s, np.dot(a, b))
@@ -139,9 +151,43 @@ def dot_from_scratch(
     True
 
     """
-    return sum(
-        [(a[i] * b[i]) for i in range(len(a))]
-    )
+    if len(a) != len(b):
+        raise ValueError("a and b must have the same length")
+    return sum(a[i] * b[i] for i in range(len(a)))
+
+
+def matmul_from_scratch(
+        a: np.ndarray,
+        b: np.ndarray
+) -> np.ndarray:
+    """
+    Matrix multiplication from scratch:
+    an (m, k) array times
+    a (k, n) array gives an
+    (m, n) array
+    in which entry (i, j) is the dot product of row i of `a` with column j of `b`.
+
+    >>> a = np.array([[1, 2, 3], [4, 5, 6]])
+    >>> b = np.array([[7, 8], [9, 10], [11, 12]])
+    >>> matmul_from_scratch(a, b).tolist()
+    [[58, 64], [139, 154]]
+
+    >>> np.array_equal(matmul_from_scratch(a, b), a @ b)
+    True
+    """
+    a = np.asarray(a)
+    b = np.asarray(b)
+    if a.ndim != 2 or b.ndim != 2:
+        raise ValueError("Both inputs must be 2-D")
+    m, k = a.shape
+    k_b, n = b.shape
+    if k != k_b:
+        raise ValueError(f"Shapes {a.shape} and {b.shape} are not aligned")
+    out = np.zeros((m, n), dtype=np.result_type(a, b))
+    for i in range(m):
+        for j in range(n):
+            out[i, j] = dot_from_scratch(a[i, :], b[:, j])
+    return out
 
 
 theta = np.array(
@@ -158,6 +204,7 @@ theta = np.array(
 )
 
 
+# The standard JPEG luminance quantization table (Annex K; roughly quality 50).
 # Compare
 # https://github.com/python-pillow/Pillow/blob/6956d0b2853f5c7ec5f6ec4c60725c5a7ee73aeb/src/PIL/JpegPresets.py#L88
 quantization_table = np.array(
@@ -203,118 +250,135 @@ theta_hat = np.array(
 
 
 def quantize(
-        a: np.array,
-        q: np.array = quantization_table,
+        a: np.ndarray,
+        q: np.ndarray = quantization_table,
         reconstruct: bool = False,
         use_midtread: bool = True,
-) -> np.array:
+) -> np.ndarray:
     """
-    Quantize one square array (a) using another (q).
+    Quantize an array (a) using another of the same shape (q).
+    Returns a new array: the input is not modified.
 
-    >>> theta_array = theta
-    >>> this_L = quantize(theta_array, quantization_table)
-    >>> this_L  # compare with matrix `L` above.
-    array([[ 2.,  1.,  0.,  0.,  0.,  0.,  0.,  0.],
-           [-8.,  0.,  0.,  0.,  0.,  0.,  0.,  0.],
-           [ 3.,  0.,  0.,  0.,  0.,  0.,  0.,  0.],
-           [ 0.,  0.,  0.,  0.,  0.,  0.,  0.,  0.],
-           [ 0.,  0.,  0.,  0.,  0.,  0.,  0.,  0.],
-           [ 0.,  0.,  0.,  0.,  0.,  0.,  0.,  0.],
-           [ 0.,  0.,  0.,  0.,  0.,  0.,  0.,  0.],
-           [ 0.,  0.,  0.,  0.,  0.,  0.,  0.,  0.]])
+    Quantization divides by `q` and then rounds (to the nearest integer using `midtread`).
+    Reconstruction multiplies by `q` and does _not_ round
+    (the values of the quantized array are integers already, so the product is too).
 
-    >>> quantize(this_L, quantization_table, reconstruct=True)  # Compare with `theta_hat` above
-    array([[ 32.,  11.,   0.,   0.,   0.,   0.,   0.,   0.],
-           [-95.,   0.,   0.,   0.,   0.,   0.,   0.,   0.],
-           [ 42.,   0.,   0.,   0.,   0.,   0.,   0.,   0.],
-           [  0.,   0.,   0.,   0.,   0.,   0.,   0.,   0.],
-           [  0.,   0.,   0.,   0.,   0.,   0.,   0.,   0.],
-           [  0.,   0.,   0.,   0.,   0.,   0.,   0.,   0.],
-           [  0.,   0.,   0.,   0.,   0.,   0.,   0.,   0.],
-           [  0.,   0.,   0.,   0.,   0.,   0.,   0.,   0.]])
+    The example `theta` is quantized to `L` (here with -102.43 / 12 = -8.54 -> -9),
+    and `L` is reconstructed to `theta_hat`.
+
+    >>> this_L = quantize(theta, quantization_table)
+    >>> np.array_equal(this_L, L)
+    True
+
+    >>> float(this_L[1, 0])
+    -9.0
+
+    >>> float(theta[1, 0])  # the input is unchanged
+    -102.43
+
+    >>> this_theta_hat = quantize(this_L, quantization_table, reconstruct=True)
+    >>> np.array_equal(this_theta_hat, theta_hat)
+    True
+
+    >>> float(this_theta_hat[1, 0])
+    -108.0
 
     :param a: input np.array.
     :param q: the quantization_table
-    :param reconstruct: If `False` (default), perform quantization (divide); if `True` reverse the process (multiply).
-    :param use_midtread: use the midtread rounding function. See `midtread()`.
-    :return: the original array (a), modified.
+    :param reconstruct: If `False` (default), perform quantization (divide, then round);
+        if `True` reverse the process (multiply).
+    :param use_midtread: if `True` (default), round the result of quantization with `midtread()`.
+        Set to `False` to see the un-rounded values. No effect when reconstructing.
+    :return: a new array.
     """
+    a = np.asarray(a, dtype=float)
+    q = np.asarray(q)
 
-    assert a.shape == q.shape
+    if a.shape != q.shape:
+        raise ValueError(f"Shapes of a {a.shape} and q {q.shape} must match")
 
-    m, n = get_m_n(a)
+    if reconstruct:
+        return a * q
 
-    for i in range(m):
-        for j in range(n):
-            if reconstruct:
-                x = a[i][j] * q[i][j]
-            else:
-                x = a[i][j] / q[i][j]
-            if use_midtread:  # else no change
-                a[i][j] = midtread(x)
-
-    return a
+    x = a / q
+    return midtread(x) if use_midtread else x
 
 
-def midtread(x: float) -> int:
+def midtread(x):
     """
-    Midtread provides the _nearest_ int.
-    Compare similar but different rounding with int() and floor().
+    Midtread rounding provides the _nearest_ integer (with halves going up):
+    add 0.5 and then take the floor.
+    Works for single values and arrays alike (returns floats).
 
-    >>> num = 0.6
-    >>> midtread(num)
-    1
+    >>> float(midtread(0.6))
+    1.0
 
-    Note that this is equivalent to ...
+    This is _not_ the same as `int(x + 0.5)`, which truncates towards zero
+    and so gets negative numbers wrong:
 
-    >>> int(np.round(num))
-    1
+    >>> float(midtread(-8.536))
+    -9.0
 
-    ... but is different from ...
+    >>> int(-8.536 + 0.5)
+    -8
 
-    >>> int(num)
+    Check against array input around the halfway points:
+
+    >>> midtread(np.array([-1.5, -0.4, 0.4, 0.5, 1.5])).tolist()
+    [-1.0, 0.0, 0.0, 1.0, 2.0]
+
+    Compare also numpy's `round`, which sends halves to the nearest _even_ number ...
+
+    >>> np.round(np.array([0.5, 1.5, 2.5])).tolist()
+    [0.0, 2.0, 2.0]
+
+    ... and `floor()` and `int()`, which don't round at all.
+
+    >>> int(0.6)
     0
 
-    >>> np.floor(num)
+    >>> float(np.floor(0.6))
     0.0
     """
 
-    return int(x + 0.5)
+    return np.floor(np.asarray(x, dtype=float) + 0.5)
 
 
 def max_diff_val_and_location(
-        a: np.array,
-        b: np.array,
+        a: np.ndarray,
+        b: np.ndarray,
+        decimals: int = 2,
 ) -> tuple:
     """
     Returns the value and position of the largest divergence between
     equivalent entries of the two input arrays (a and b).
-    Raises an error if the two input arrays (a and b) are not of the same shape,
-    and if either dimension is not greater than 1.
+    The value is rounded to `decimals` places.
+    Raises an error if the two input arrays (a and b) are not of the same shape.
+    If the arrays are identical, the location is `None`.
+
+    Inputs are converted to float first, so (for example) `uint8` image arrays
+    don't wrap around when subtracting.
 
     >>> test_1 = np.array([[0, 1], [2, 3]])
     >>> test_2 = np.array([[0, 1], [2, 4]])
     >>> max_diff_val_and_location(test_1, test_2)
-    (1, (1, 1))
+    (1.0, (1, 1))
 
+    >>> max_diff_val_and_location(test_1, test_1)
+    (0.0, None)
     """
+    a = np.asarray(a, dtype=float)
+    b = np.asarray(b, dtype=float)
+    if a.shape != b.shape:
+        raise ValueError(f"Shapes must match: {a.shape} vs {b.shape}")
 
-    assert a.shape == b.shape
+    diff = np.abs(a - b)
+    max_diff = float(diff.max())
+    if max_diff == 0:
+        return 0.0, None
 
-    m, n = a.shape
-    assert m > 1
-    assert n > 1
-
-    max_diff = 0
-    diff_ref = None
-    for i in range(m):
-        for j in range(n):
-            this_diff = abs(a[i][j] - b[i][j])
-            if this_diff > max_diff:
-                max_diff = this_diff
-                diff_ref = (i, j)
-
-    return round(max_diff, 2), diff_ref
+    location = tuple(int(i) for i in np.unravel_index(diff.argmax(), diff.shape))
+    return round(max_diff, decimals), location
 
 
 # ------------------------------------------------------------------------
