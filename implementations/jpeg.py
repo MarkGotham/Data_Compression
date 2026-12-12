@@ -5,10 +5,11 @@
 
 import numpy as np
 import scipy.fft as fft
+from typing import Optional
 
 try:
     import matrix_basics
-except:
+except ImportError:
     from . import matrix_basics
 
 # Code: New implementations
@@ -31,6 +32,9 @@ continuous_tone_pattern = np.array(
 )
 
 
+# NB: rounded to 3 d.p. for readability, so NOT exact
+# (e.g. C_T @ C differs from the identity by up to c.7e-4).
+# For calculations use `create_DCT_matrix()` or scipy.
 dct_matrix = np.array(
     [
         [0.354, 0.354, 0.354, 0.354, 0.354, 0.354, 0.354, 0.354],
@@ -47,14 +51,14 @@ dct_matrix = np.array(
 
 def create_DCT_matrix(
         n: int = 8
-) -> np.array:
+) -> np.ndarray:
     """
     Create a DCT transform matrix (cosine functions of various periodicities).
     Create from scratch, and compare with scipy.
     (Compare and contrast also with the DCT directly on a signal at `dct`, below).
     Test properties.
 
-    The DCT matrix is bascially the result of a DCT on an i-matrix of the given size.
+    The DCT matrix is basically the result of a DCT on an i-matrix of the given size.
     First with scipy:
 
     >>> i = np.eye(8)
@@ -69,16 +73,11 @@ def create_DCT_matrix(
     True
 
     As such, the inverse relation C_T = C_-1
-    >>> product = (np.transpose(C) @ C).round(4)
-    >>> product
-    array([[ 1., -0.,  0.,  0., -0.,  0.,  0., -0.],
-           [-0.,  1.,  0.,  0.,  0., -0., -0.,  0.],
-           [ 0.,  0.,  1., -0., -0., -0., -0.,  0.],
-           [ 0.,  0., -0.,  1.,  0.,  0.,  0.,  0.],
-           [-0.,  0., -0.,  0.,  1., -0., -0., -0.],
-           [ 0., -0., -0.,  0., -0.,  1.,  0.,  0.],
-           [ 0., -0., -0.,  0., -0.,  0.,  1.,  0.],
-           [-0.,  0.,  0.,  0., -0.,  0.,  0.,  1.]])
+    i.e. `C_T @ C` is the identity matrix
+    (to within floating point error):
+
+    >>> np.allclose(np.transpose(C) @ C, np.eye(8))
+    True
 
     """
     c = np.zeros((n, n))
@@ -97,9 +96,9 @@ def create_DCT_matrix(
 
 
 def dct(
-        a: np.array,
+        a: np.ndarray,
         scaling: bool = True
-) -> np.array:
+) -> np.ndarray:
     """
     Implements the DCT.
     This demonstration uses example values from Salomon and Motta Handbook of Data Compression, 5th Edition
@@ -138,7 +137,7 @@ def dct(
     array([28.63782464,  0.5712017 ,  0.46193977,  1.757     ,  3.18198052,
            -1.7295601 ,  0.19134172, -0.3087094 ])
 
-    >>> np.isclose(dct_ours.all(), dct_v.all())
+    >>> np.allclose(dct_ours, dct_v)
     True
 
     :param a: A np.array.
@@ -164,16 +163,16 @@ def dct(
 
 
 def dct_2d(
-        a: np.array,
+        a: np.ndarray,
         double_transpose: bool = False
-) -> np.array:
+) -> np.ndarray:
     """
     Perform a multi- (specifically 2-) dimensional DCT-II of an n x n matrix,
     e.g., for an image.
     This is equivalent to `fft.dctn(a)` (as demonstrated in the following),
     simply showing the rows-then-axes method in 2 different ways.
 
-    Contnuing with the `continuous_tone_pattern` matrix from Salomon's example.
+    Continuing with the `continuous_tone_pattern` matrix from Salomon's example.
 
     First, with `dctn` off the shelf (note, recent scipy version needed):
 
@@ -239,10 +238,10 @@ def dct_2d(
         )
 
 
-def test_roundtrip(
-        a: np.array,
+def roundtrip(
+        a: np.ndarray,
         quant: bool = True
-) -> np.array:
+) -> Optional[tuple]:
     """
     Implements a roundtrip test on a 2-d array and returns the value and position of the largest divergence.
     I.e.,
@@ -254,13 +253,14 @@ def test_roundtrip(
 
     This function returns the value of `max_diff_val_and_location`
     except where that largest difference is 0, in which case the function returns `None`.
+    (`max_diff_val_and_location` rounds to 2 d.p., so floating point noise counts as 0.)
 
     Using the `continuous_tone_pattern` matrix from Salomon's example,
-    >>> test_roundtrip(continuous_tone_pattern, quant=True)
-    (5.83, (0, 0))
+    >>> roundtrip(continuous_tone_pattern, quant=True)
+    (2.37, (0, 2))
 
     the version with no `quantize` step return an array with no difference:
-    >>> test_roundtrip(continuous_tone_pattern, quant=False) is None
+    >>> roundtrip(continuous_tone_pattern, quant=False) is None
     True
 
     """

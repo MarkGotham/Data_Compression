@@ -19,7 +19,7 @@ here a sum of cosine functions.
 
 In this context, 'Quantization' involves taking each value in an 8x8 matrix and:
 - dividing by the corresponding value in the reference matrix, such as the one given as **Q** below.
-- rounding to the nearest integer using 'midtread' mapping (`int(x + 0.5)`, see `matrix_basics.midtread`).
+- rounding to the nearest integer using 'midtread' mapping (`floor(x + 0.5)`, see `matrix_basics.midtread`).
 
 $$
 {\bf Q} = \begin{pmatrix}
