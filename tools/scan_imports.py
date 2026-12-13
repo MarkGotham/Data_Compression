@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """
 List the third-party imports each notebook needs.
-Following local `implementations/` imports,
+This follows local `implementations/` imports transitively,
 and flag what Colab would need to install to run.
-Also reports syntax warnings (e.g., invalid escape sequences) with notebook and cell.
+It also reports syntax warnings (e.g. invalid escape sequences) with notebook and cell.
 
-Usage (from the repo root, Python 3.10+):  python tools/scan_imports.py [repo_root]
+Usage (from the repo root, Python 3.10+):  python tools/scan_imports.py [repo_root] [--strict]
+  --strict  exit 1 if anything fails to parse
+  (e.g. invalid escape sequences) or a local module is missing (for CI).
 """
 import ast
 import json
@@ -108,7 +110,9 @@ def scan(root: Path):
 
 
 def main():
-    root = Path(sys.argv[1] if len(sys.argv) > 1 else ".")
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    strict = "--strict" in sys.argv
+    root = Path(args[0] if args else ".")
     results, problems = scan(root)
     print("| Notebook | Third-party imports | Install on Colab |")
     print("|---|---|---|")
@@ -116,10 +120,14 @@ def main():
         install = sorted(PIP_NAME.get(n, n) for n in ext - COLAB_HAS)
         note = f" (unresolved local: {', '.join(sorted(missing))})" if missing else ""
         print(f"| {name} | {', '.join(sorted(ext)) or '-'} | {', '.join(install) or 'nothing'}{note} |")
+        if missing:
+            problems.append(f"{name}: unresolved local module(s): {', '.join(sorted(missing))}")
     if problems:
         print("\nParse warnings/errors (for escape sequences, use raw strings: r'$\\lambda$'):")
         for p in problems:
             print(f"- {p}")
+    if strict and problems:
+        sys.exit(1)
 
 
 if __name__ == "__main__":

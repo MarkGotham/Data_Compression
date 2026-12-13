@@ -1,16 +1,25 @@
 #!/usr/bin/env python3
 """
 Insert (or refresh) a "Colab setup" cell as the first code cell of every root-level notebook.
-The EXTRAS list in each cell is computed from the notebook's real imports (see scan_imports.py),
-so re-running this after changes keeps the cells in sync. Safe to re-run.
+The EXTRAS list in each cell is computed from the notebook's real imports
+(see scan_imports.py),
+so re-running this after changes keeps the cells in sync.
+Safe to re-run.
 
-Usage (from the repo root, Python 3.10+):  python tools/add_setup_cell.py [repo_root] [--dry-run]
+Usage (from the repo root, Python 3.10+):
+    python tools/add_setup_cell.py [repo_root] [--check]
+
+Options:
+  --check    change nothing; exit 1 if any notebook is out of date (for CI)
+  --dry-run  an alias for the same
 """
+import copy
 import json
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
+import nbio  # noqa: E402
 import scan_imports as si  # noqa: E402
 
 REPO_URL = "https://github.com/MarkGotham/Data_Compression"
@@ -41,36 +50,36 @@ def setup_source(ext):
 
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
-    dry = "--dry-run" in sys.argv
+    check = "--check" in sys.argv or "--dry-run" in sys.argv
     root = Path(args[0] if args else ".")
     results, _ = si.scan(root)
+    stale = 0
 
     for name, (ext, _missing) in results.items():
         path = root / name
-        raw = path.read_text(encoding="utf-8")
-        # Preserve the file's existing JSON formatting to keep git diffs small.
-        second = raw.split("\n", 2)[1] if raw.count("\n") > 1 else ""
-        indent = len(second) - len(second.lstrip()) or 1
-        ascii_escapes = "\\u" in raw
-        nb = json.loads(raw)
+        nb, fmt, raw = nbio.load(path)
+        original = copy.deepcopy(nb)
         cells = nb["cells"]
+        text = setup_source(ext)
 
-        source = setup_source(ext).splitlines(keepends=True)
         existing = [c for c in cells if TAG in c.get("metadata", {}).get("tags", [])]
         if existing:
-            existing[0]["source"] = source
+            nbio.set_source(existing[0], text)
         else:
             cell = {"cell_type": "code", "execution_count": None,
-                    "metadata": {"tags": [TAG]}, "outputs": [], "source": source}
+                    "metadata": {"tags": [TAG]}, "outputs": [], "source": []}
+            nbio.set_source(cell, text)
             cells.insert(1 if cells and cells[0]["cell_type"] == "markdown" else 0, cell)
 
-        out = json.dumps(nb, indent=indent, ensure_ascii=ascii_escapes)
-        if raw.endswith("\n"):
-            out += "\n"
-        if out != raw:
-            print(f"{'would update' if dry else 'updated'}: {name}  (extras: {sorted(ext - si.COLAB_HAS) or 'none'})")
-            if not dry:
-                path.write_text(out, encoding="utf-8")
+        if nb != original:
+            stale += 1
+            print(f"{'out of date' if check else 'updated'}: {name}  (extras: {sorted(ext - si.COLAB_HAS) or 'none'})")
+            if not check:
+                path.write_text(nbio.render(nb, fmt), encoding="utf-8")
+
+    if check and stale:
+        print(f"\n{stale} notebook(s) need `python tools/add_setup_cell.py`")
+        sys.exit(1)
 
 
 if __name__ == "__main__":
