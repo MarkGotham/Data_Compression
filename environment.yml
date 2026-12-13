@@ -2,14 +2,18 @@ name: Compression
 
 channels:
   - conda-forge
-  - defaults
+  - nodefaults
 
 dependencies:
+  - jupyterlab
   - matplotlib
   - numpy
-  - opencv-python
+  - opencv
+  - pandas
   - pip
-  - python>=3.9
-  - scipy
-  - scenedetect
+  - python>=3.11
+  - pywavelets
   - scikit-image
+  - scipy
+  - pip:
+    - scenedetect
