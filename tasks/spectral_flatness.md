@@ -26,7 +26,7 @@ divided by the arithmetic mean of the same.
 
 More formally, flatness is given by
 $$
-{\frac {\exp \left({\frac {1}{N}}\sum _{n=0}^{N-1}\ln x(n)\right)}{{\frac {1}{N}}\sum _{n=0}^{N-1}x(n)}}.
+\text{SFM} = \frac{\exp\left(\frac{1}{N}\sum_{n=0}^{N-1}\ln x(n)\right)}{\frac{1}{N}\sum_{n=0}^{N-1}x(n)}
 $$
 
 
