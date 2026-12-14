@@ -52,7 +52,7 @@ def plot_wavelength(
     # ax.semilogy(freq, wavelen, '--r', label=f"Frequency-Wavelength for v = {vel}")
 
     ax.set_xlabel("Frequency ($f$) in Hz")
-    ax.set_ylabel("Wavelength ($\lambda$) in metres")
+    ax.set_ylabel(r"Wavelength ($\lambda$) in metres")
     ax.set_ylim([min(wavelen)/10, max(wavelen)*10])
 
     ax.legend(loc='upper right')

@@ -29,7 +29,7 @@ def fit_gaussian_to_data(x_data, y_data):
 
 def plot_fit(
         file_path: Union[str, Path] = THIS_DIR / "data" / "rgb.csv",
-        x_label: Union[str, None] = "Wavelength $\lambda$",
+        x_label: Union[str, None] = r"Wavelength $\lambda$",
         y_label: Union[str, None] = "Sensitivity",
         plot: bool = True,
         write_path: Union[Path, str] = THIS_DIR / "plots" / "r_data_with_fit.pdf"

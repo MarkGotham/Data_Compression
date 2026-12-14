@@ -13,12 +13,12 @@ THIS_DIR = Path(__file__).parent
 
 def plot_rgb_csv(
     file_path: Union[str, Path] = THIS_DIR / "data" / "rgb.csv",
-    x_label: Union[str, None] = "Wavelength $\lambda$",
+    x_label: Union[str, None] = r"Wavelength $\lambda$",
     y_labels: Union[list, None] = None,
     write_not_show: bool = True,
     write_path: Union[Path, str] = THIS_DIR / "plots" / "rgb_data.pdf"
 ) -> None:
-    """
+    r"""
     Plots cone spectral sensitivities data after Stockman & Sharpe (2000)
     from a CSV file hosted locally.
 
