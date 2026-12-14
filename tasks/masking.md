@@ -17,7 +17,7 @@ Masking occurs because we have limited resolution in what we can perceive.
 This topic of auditory masking extends the discussion of critical bands in
 [`bark`](https://github.com/MarkGotham/Data_Compression/blob/main/bark.ipynb).
 Put another way,
-Bark discussed the basilar membrane's finite frequency resolution,
+The Bark scale quantifies the basilar membrane's finite frequency resolution,
 and masking explores one effect of that.
 
 Are we still talking about data compression here?
@@ -29,7 +29,7 @@ When a sound is masked, it is not audible and can be removed in a lossy compress
 
 Frequency masking is usually discussed in terms of a 
 **target signal** (primarily periodic) that we want to hear,
-and a **band of noise** (non periodic) that may or not mask the target.
+and a **band of noise** (non-periodic) that may or may not mask the target.
 Think of having a conversation in a noisy environment, next to running water, or among many other conversations.
 
 Whether and to what extent the noise will mask the target signal varies as a function of the relative:
@@ -39,7 +39,7 @@ Whether and to what extent the noise will mask the target signal varies as a fun
    - which is higher/lower. Because of asymmetry in the auditory threshold function, the signal is more likely to be masked when it is higher than the noise.
 
 Fletcher (“Auditory Patterns”, Rev. Mod. Phys., 1940)
-offered perhaps the first model of absolute hearing threshold according.
+offered perhaps the first model of absolute hearing threshold.
 This model uses three component functions of frequency ($f$), summed together:
 
 $$
@@ -53,10 +53,11 @@ $$
 ## Temporal Masking
 
 Human hearing has a granularity not only in terms of frequency but also temporal sound perception.
-We can discriminate between sound events if they are more than c.30 milliseconds apart.
-Within that span average the energy during that short time window.
+We can discriminate between sound events if they sufficiently far apart:
+c.25 milliseconds before, or c.100–200 milliseconds after.
+Within that span, the ear averages the energy during that short time window.
 Microphones do not work in that way.
-As such, this too is clear area of possible perception-inspired compression.
+As such, this too is a clear area of possible perception-inspired compression.
 
 
 ## Task
