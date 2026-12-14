@@ -48,15 +48,10 @@ def c_b(
 ) -> float:
     """
     Calculate the blue chrominance component from B and luminance values.
-    >>> rgb = (100, 150, 200)
-    >>> l = brightness(rgb)
-    >>> l
-    142.98
-
-    >>> c_b(rgb[2], l)
-    26.451578000000005
+    >>> c_b(1, brightness((0, 0, 1)))
+    0.5
     """
-    return (b - luma) / 2 * (1 - k_b)
+    return (b - luma) / (2 * (1 - k_b))
 
 
 def c_r(
@@ -66,12 +61,10 @@ def c_r(
 ):
     """
     Calculate the red chrominance component from R and luminance values.
-    >>> rgb = (100, 150, 200)
-    >>> l = brightness(rgb)
-    >>> c_r(200, l)
-    22.448774000000004
+    >>> c_r(1, brightness((1, 0, 0)))
+    0.5
     """
-    return (r - luma) / 2 * (1 - k_r)
+    return (r - luma) / (2 * (1 - k_r))
 
 
 test_array = np.array([  # first 16x16 of `ski.data.astronaut()`
@@ -368,6 +361,9 @@ def mb_to_luma_cb_cr(
     >>> len(three_returns[2])  # c_r
     8
 
+    >>> three_returns[1][0] is three_returns[1][1]
+    False
+
     If `luma_only`, the only return the luma array.
     >>> one_return = mb_to_luma_cb_cr(test_array, luma_only=True)
     >>> len(one_return)  # luminance
@@ -399,7 +395,7 @@ def cbr_8_from_16(
     else:
         index = 0  # R
 
-    new_block = [[0] * 8] * 8
+    new_block = [[0] * 8 for _ in range(8)]
     for i in range(8):  # for 8x8
         for j in range(8):
             luma_val = luma_block[i * 2][j * 2]
