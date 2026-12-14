@@ -46,12 +46,12 @@ def distortion_measure(
 
     for i in range(m):
         for j in range(n):
-            diff = b[i][j] - c[i][j]
+            diff = float(b[i][j]) - float(c[i][j])
             if abs_not_square:
                 running_value += np.abs(diff)
             else:
                 running_value += np.square(diff)
-    return running_value / np.square(m)
+    return float(running_value / (m * m))
 
 
 def mean_abs_diff(
@@ -150,7 +150,7 @@ def block_search(
         raise ValueError(f"The maximum displacement in n- is outside the frame (shape {b.shape}).")
 
     best_i_j = (None, None)
-    least_diff = 1000
+    least_diff = float("inf")
 
     b_part = b[m: m + height, n: n + width]
 
