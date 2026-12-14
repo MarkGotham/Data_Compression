@@ -38,7 +38,11 @@ Whether and to what extent the noise will mask the target signal varies as a fun
    - how close they are to one another. Masking is more likely for closer – especially overlapping – frequencies. 
    - which is higher/lower. Because of asymmetry in the auditory threshold function, the signal is more likely to be masked when it is higher than the noise.
 
-Fletcher (“Auditory Patterns”, Rev. Mod. Phys., 1940)
+Two main functions will help make sense of this phenomenon.
+
+### Absolute hearing threshold
+
+Fletcher ("Auditory Patterns", Rev. Mod. Phys., 1940)
 offered perhaps the first model of absolute hearing threshold.
 This model uses three component functions of frequency ($f$), summed together:
 
@@ -50,25 +54,48 @@ $$
 (10^{-3}) * ((f / 1000)^{4})
 $$
 
+### BCERF model / "Spreading" function
+
+Frequency Masking combines the absolute limits function (above) with a function for the mask.
+The **BCERF** function (named for the *Berliner Zentrum für Hörforschung*, TU Berlin)
+provides this as part of the psychoacoustic model underpinning the **MP3** format.
+It computes a masking threshold per critical band (in Bark) from each masker via a spreading function,
+then takes the max with the absolute threshold:
+
+$$T_{\text{global}}(z) = \max\!\Big(T_{\text{abs}}(z),\;\max_{i}\big[\,L_i + c_{\text{type}} - \alpha\, z_i + SF(z - z_i)\,\big]\Big)$$
+
+where $SF(\Delta z) = 15.81 + 7.5(\Delta z + 0.474) - 17.5\sqrt{1+(\Delta z+0.474)^2}$, and $(c_{\text{type}}, \alpha) = (-6.025,\; 0.275)$ for tones, $(-2.025,\; 0.175)$ for noise.
+
+**Ref:** Brandenburg, K. (1999). *Bit-Efficient Encoding Techniques for Audio Signals*. PhD thesis, TU Karlsruhe.
+
+
 ## Temporal Masking
 
 Human hearing has a granularity not only in terms of frequency but also temporal sound perception.
-We can discriminate between sound events if they sufficiently far apart:
+We can discriminate between sound events if they are sufficiently far apart:
 c.25 milliseconds before, or c.100–200 milliseconds after.
 Within that span, the ear averages the energy during that short time window.
 Microphones do not work in that way.
-As such, this too is a clear area of possible perception-inspired compression.
+As such, this too is a clear area of possible perception-inspired compression,
+but we do not currently implement or test that here.
 
 
 ## Task
- 
-- Type: Implement
-- Task:
-    Implement an approximate model of frequency masking using Fletcher's equation.
-    - Inputs: a frequency-decibel pair.
-    - Return: bool for whether it will be audible (avoid masking).
-- Reference implementation: `audio.audible`, `audio.plot_hearing_threshold`.
 
+- Type: Implement
+- Task 1: Absolute threshold of hearing (Fletcher)
+    - Implement Fletcher's equation for the absolute threshold in quiet.
+    - Inputs: a frequency (Hz).
+    - Return: the threshold in dB.
+    - Reference implementation: `audio.plot_hearing_threshold`.
+
+- Task 2: Frequency masking (BCERF model)
+    - Implement the BCERF spreading-function model for simultaneous masking.
+    - Inputs: a target (frequency, level) and one or more maskers
+      (each: frequency, level, type ∈ {tone, noise}).
+    - Return: bool — whether the target is audible (i.e. its level
+      exceeds the global masking threshold at its frequency).
+    - Reference implementation: `audio.audible`.   
 
 ## Also on this repository
 
