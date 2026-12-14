@@ -48,8 +48,8 @@ def plot_wavelength(
     ax.set_xscale('log')
     ax.set_yscale('log')
 
-    ax.plot(freq, wavelen, '--r', label=f"$\lambda = v / f$ for $v$ = {vel}")
-    # ax.semilogy(freq, wavelen, '--r', label=f"Frequency-Wavelength for v = {vel}")
+    ax.plot(freq, wavelen, '--r', label=rf"$\lambda = v / f$ for $v$ = {vel}")
+    # ax.semilogy(freq, wavelen, '--r', label=rf"Frequency-Wavelength for v = {vel}")
 
     ax.set_xlabel("Frequency ($f$) in Hz")
     ax.set_ylabel(r"Wavelength ($\lambda$) in metres")
