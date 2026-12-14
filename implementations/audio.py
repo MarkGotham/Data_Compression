@@ -67,22 +67,22 @@ def plot_bark(
 
 def schroeder(f):
     """See note and credit at plot_bark_models"""
-    return 7 * math.asinh(f/650)
+    return 7 * math.asinh(f / 650)
 
 
 def terhardt(f):
     """See note and credit at plot_bark_models"""
-    return 13.3 * math.atan(0.75 * f/1000)
+    return 13.3 * math.atan(0.75 * f / 1000)
 
 
 def zwicker(f):
     """See note and credit at plot_bark_models"""
-    return 13 * math.atan(0.76 * f/1000) + 3.5 * math.atan(f/7500)
+    return 13 * math.atan(0.76 * f / 1000) + 3.5 * math.atan(f / 7500)
 
 
 def traunmuller(f):
     """See note and credit at plot_bark_models"""
-    return 26.81/(1+1960./f) - 0.53
+    return 26.81 / (1 + 1960. / f) - 0.53
 
 
 def plot_bark_models(
@@ -135,7 +135,7 @@ def hearing_threshold(
 ) -> float:
     """
     Return the model of absolute hearing threshold according to
-    Fletcher H., “Auditory Patterns”, Rev. Mod. Phys., January 1940, pp. 47-65.
+    Fletcher H., "Auditory Patterns", Rev. Mod. Phys., January 1940, pp. 47-65.
     This is made in three parts to encourage exploration of the components.
     """
     if components_to_use is None:
@@ -150,45 +150,104 @@ def hearing_threshold(
     return sum(components)
 
 
-def approx_mask(
-    freq: np.array,
-    mu: int = 1000,
-    sigma: int = 200,
-    a: int = 50
+# ------------------------------------------------------------------------
+
+def spreading_function(dz: float) -> float:
+    """
+    BCERF (Berliner Zentrum für Hörforschung / Berlin Center for Research on Hearing)
+    function for spread-of-masking function.
+
+    :param dz: Bark-scale distance from the masker (can be negative).
+    :return: spreading in dB.
+    """
+    x = dz + 0.474
+    return 15.81 + 7.5 * x - 17.5 * math.sqrt(1 + x ** 2)
+
+
+def masking_threshold(
+        f_target: float,
+        f_masker: float,
+        level_masker: float,
+        masker_type: str = "tone",
 ) -> float:
     """
-    Create an approximate masking effect with a
-    Gaussian distribution around the a, mu, and sigma values given.
-    """
-    return a * np.exp(-(freq - mu)**2 / (2 * sigma**2))
+    Return the BCERF masking threshold (dB) at f_target due to a single masker.
 
+    :param f_target: frequency of the target (maskee) in Hz.
+    :param f_masker: frequency of the masker in Hz.
+    :param level_masker: level of the masker in dB SPL.
+    :param masker_type: "tone" or "noise".
+    :return: masking threshold at f_target in dB.
+    """
+    z_target = terhardt(f_target)
+    z_masker = terhardt(f_masker)
+    sf = spreading_function(z_target - z_masker)
+
+    if masker_type == "tone":
+        return level_masker - 6.025 - 0.275 * z_masker + sf
+    elif masker_type == "noise":
+        return level_masker - 2.025 - 0.175 * z_masker + sf
+    else:
+        raise ValueError(f"masker_type must be 'tone' or 'noise', got {masker_type!r}")
+
+
+def global_threshold(
+        f_target: float,
+        maskers: list[dict] | None = None,
+) -> float:
+    """
+    Return the global (practical) threshold of hearing at f_target,
+    combining the absolute threshold with all masker contributions.
+
+    :param f_target: target frequency in Hz.
+    :param maskers: list of dicts, each with keys
+        {"f": Hz, "level": dB, "type": "tone"|"noise"}.
+    :return: global threshold in dB.
+    """
+    abs_thr = hearing_threshold(f_target)
+    if not maskers:
+        return abs_thr
+    mask_thr = max(
+        masking_threshold(f_target, m["f"], m["level"], m["type"])
+        for m in maskers
+    )
+    return max(abs_thr, mask_thr)
+
+
+# ------------------------------------------------------------------------
 
 def plot_hearing_threshold(
-        freqs: np.array = np.linspace(20, 20000, 100),
+        freqs: np.array = np.linspace(20, 20000, 200),
         reference_lines: bool = True,
         mask: bool = True,
+        mask_f: int = 1000,
+        mask_level: int = 80,
+        mask_type: str = "tone",
         write_not_show: bool = False,
         write_path: Path = THIS_DIR / "plots" / "hearing_threshold.pdf",
 ):
     """
-    Plot the hearing threshold defined in `fletcher`.
-    Optionally (bool) add a masking value (see `approx_mask`)modelled very approximately by a
-    Gaussian with mu given by `mask_mu` and sigma by `mask_db`.
+    Plot the Fletcher absolute hearing threshold.
+    Optionally overlay the BCERF masking threshold for a single masker
+    and the resulting global threshold.
 
-    :param reference_lines: Optionally (bool) add grid list at f = 20 and 20,000
-    :param mask: Optionally (bool) add a mask as defined above.
-    :param:Gaussian with mu given by `mask_mu` and sigma by `mask_db`.
+    :param reference_lines: if True, draw vertical lines at 20 Hz and 20 kHz.
+    :param mask: if True, overlay the masking and global threshold curves.
+    :param mask_f: masker centre frequency in Hz.
+    :param mask_level: masker level in dB SPL.
+    :param mask_type: "tone" or "noise".
     """
     fig, ax = plt.subplots()
-    fletch = [hearing_threshold(f, components_to_use=[0, 1, 2]) for f in freqs]
+    fletch = [hearing_threshold(f) for f in freqs]
     ax.plot(
         freqs,
         fletch,
-        label="Original threshold"
+        label="Absolute threshold (Fletcher)"
     )
     ax.set_xscale('log')
     ax.set_xlabel("Frequency ($f$) in Hz")
-    ax.set_ylabel("Decibel ($dB$)")
+    ax.set_ylabel("Level (dB SPL)")
+
     if reference_lines:
         ax.axvline(20, linestyle='--', color='k')
         ax.axvline(20000, linestyle='--', color='k')
@@ -196,19 +255,19 @@ def plot_hearing_threshold(
         ax.grid()
 
     if mask:
-        mask_vals = approx_mask(freqs)
-        ax.plot(
-            freqs,
-            mask_vals,
-            label="Mask"
-        )
-
-        ax.plot(
-            freqs,
-            mask_vals + fletch,
-            label="Combined"
-        )
-
+        mask_vals = [
+            masking_threshold(f, mask_f, mask_level, mask_type)
+            for f in freqs
+        ]
+        global_vals = [
+            global_threshold(
+                f,
+                [{"f": mask_f, "level": mask_level, "type": mask_type}],
+            )
+            for f in freqs
+        ]
+        ax.plot(freqs, mask_vals, label=f"Masking threshold ({mask_type} @ {mask_f} Hz)")
+        ax.plot(freqs, global_vals, label="Global threshold", linestyle='--')
         ax.legend(loc='upper right')
 
     plt.tight_layout()
@@ -218,10 +277,18 @@ def plot_hearing_threshold(
     else:
         plt.show()
 
-
-def audible(f, db):
+def audible(
+        f: float,
+        db: float,
+        maskers: list[dict] | None = None,
+) -> bool:
     """
     Simple bool estimate for whether a frequency-decibel pair will be audible.
+    Optionally add one or more maskers.
+
+    :param f: target frequency in Hz.
+    :param db: target level in dB SPL.
+    :param maskers: optional list of masker dicts (see `global_threshold`).
 
     >>> audible(500, 50)
     True
@@ -229,9 +296,10 @@ def audible(f, db):
     >>> audible(500, 5)
     False
 
+    >>> audible(1000, 40, maskers=[{"f": 1000, "level": 80, "type": "tone"}])
+    False
     """
-    ht_db = hearing_threshold(f)
-    return db > ht_db
+    return db > global_threshold(f, maskers)
 
 
 # ------------------------------------------------------------------------
@@ -263,11 +331,11 @@ def spectral_flatness(a: np.array):
     The less noisy the signal, the less flat, the more redundancy, the more to compress.
 
     >>> signal = np.array(range(100))
-    >>> psd(signal).round(5)
+    >>> spectral_flatness(signal).round(5)
     0.03003
 
     >>> noise = np.random(100)
-    >>> psd(a).round(5)
+    >>> spectral_flatness(a).round(5)
     0.03003
 
     """
