@@ -4,7 +4,7 @@ Video compression is based on two kinds of redundancy:
 - Spatial redundancy: Each frame (effectively an image) features 'redundancy' in pixel correlation.
     (each pixel is likely to be similar to its immediate neighbours).
 - Temporal redundancy:
-    Most frames in a video are likely to be very similar to its immediate neighbour (predecessor and successor).
+    Most frames in a video are likely to be very similar to their immediate neighbour (predecessor and successor).
 
 A typical technique for video compression involves encoding:
 - the _first_ frame using a still image compression method, and
@@ -23,7 +23,7 @@ This can be expressed in terms of the 'block's
 - boundaries (size)
 
 Motion compensation is:
-- effective if objects are just translated (moved up/down and side/side)
+- effective if objects are just translated (moved up-down and/or left-right)
 - not so effective if objects are scaled (made bigger/smaller) or rotated.
 
 
@@ -79,10 +79,10 @@ In principle, the block that we're tracking can have any shape.
 In practice, we tend to limit search to equal size square blocks.
 The encoder scans the current frame block by block.
 For each block $B$ it searches the neighbouring frame for a similar block $C$.
-Finding such a block, the encoder writes the difference between its past and present locations on the output.
+Finding such a block, the encoder writes the difference between its past and present locations in the output.
 This difference is of the form
 $$
-    (C_x - B_x, C_y - By) = ( \Delta_x, \Delta_y),
+    (C_x - B_x, C_y - B_y) = ( \Delta_x, \Delta_y),
 $$
 so it is called a _motion vector_. 
 
@@ -90,7 +90,7 @@ so it is called a _motion vector_.
 ## Block Search
 
 The search for matching elements is normally restricted to
-a small area (called the _search area_) around the references block $B$.
+a small area (called the _search area_) around the reference block $B$.
 The size of the search is defined by the maximum displacement parameters $dx$ and $dy$.
 These parameters specify the maximum horizontal and vertical distances, in pixels,
 between $B$ and any matching block in the previous frame.
@@ -101,7 +101,15 @@ The number of candidate blocks in this area is therefore proportional to $dxdy$.
 ## Distortion measure
 
 The distortion measure selects the best match for block $B$ in the neighbouring frame.
-The difference can be measures in several ways including the following.
+Basically this means comparing the difference between pixel values.
+
+In all cases of measuring difference we have to avoid "overflow"
+where modulo subtraction "wraps" around the size of the range.
+E.g., in `uint8` (range `0` to `255`), `0 − 1` does not give `−1` but rather wraps to `255`.
+To prepare for this, we convert unsigned integers representing each pixel (`uint8`, range 0–255)
+to floating point first.
+
+Meaningful differences can then be measured in several ways including the following.
 
 The **Mean absolute error** (or 'mean absolute difference') calculates the 
 average of the absolute differences between a pixel $B_{i,j}$ in $B$ and its counterpart $C_{i,j}$ in block $C$:
@@ -121,6 +129,7 @@ $$
 
 Finally, the **pel difference classification** (PDC) counts how many differences
 $|B_{i,j} - C_{i,j}|$ are below a given PDC parameter $p$.
+Note that PDC is a _count_, and differs from the other two which are means.
 
 
 ## Task
@@ -129,7 +138,7 @@ $|B_{i,j} - C_{i,j}|$ are below a given PDC parameter $p$.
 - Task:
     - Create two fake 'frames'
         (arrays of the same shape)
-        and chose values of
+        and choose values of
         $B$ (position), 
         $b$ (size),
         and the maximum displacement parameters
