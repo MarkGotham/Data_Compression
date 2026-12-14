@@ -13,8 +13,8 @@ the _lower_ the signal's 'flatness' measure,
 the _more_ redundancy,
 and the _more_ there is to compress.
 Random data (e.g., white noise)
-is maximally flat (high flatness value, minimum redundancy);
-a sine wave is minimally flat (low flatness value, maximum redundancy).
+has a high 'flatness' value (minimum redundancy);
+a periodic sine wave has a low flatness value (maximum redundancy).
 
 We compute this
 by first taking the 
@@ -35,5 +35,7 @@ $$
 - Type: Implement
 - Task: Implement the spectral flatness.
 - Bonus: Use your function to compare a periodic signal, a noisy signal and the combination of the two.
+  - E.g., try a 220Hz sine wave and white noise (created using random values).
+  - For sample times $t_n=n/f_s$, use $x_n=\sin(2\pi\cdot220\,t_n)$.
 - Reference implementation:
   - `audio.spectral_flatness()`

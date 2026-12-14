@@ -23,7 +23,7 @@ $$
 \end{align*}
 $$
 where $K_R$, $K_G$, and $K_B$ are constants that satisfy $K_R + K_G +K_B = 1$.
-For instance, 
+The reference functions default to $(0.2126, 0.7152, 0.0722)$. An alternative is
 $$
 \begin{align*}
     K_R &= 0.299,\\
@@ -37,9 +37,9 @@ $$
 - Type: Implementation
 - Task: Implement $Y'$, $C_B$, \& $C_R$ using the constants given as default arguments.
 - Bonus:
-  - Experiment with alternative weightings,
+  - Experiment with alternative weightings, using the same weights for luma and chrominance.
   - Import a real image (e.g., from scikit), take a 16x16 array and apply this transform.
-  Return both luminance values (a 16x16 array)
+  Return both luma values (a 16x16 array)
   and two 8×8 blocks of chrominance samples (sampling every other value).
 - Reference implementation:
     `luma.brightness`,

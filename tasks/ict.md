@@ -10,7 +10,7 @@ Each transformed component is then compressed separately.
 
 More precisely, given a colour image in three colour components (e.g., RGB)
 1. first perform a DC level shifting on each component.
-    If the pixel values range in the interval from 0 to $2k −1$, then we subtract $2k −1$ from each pixel value.
+    For unsigned $k$-bit samples in $[0, 2^k - 1]$, subtract $2^{k-1}$ (128 for 8-bit samples).
 2. then transform the resulting three components by either RCT or ICT.
 
 
@@ -29,7 +29,7 @@ $$
 The ICT is given by
 $$
 \begin{align*}
-    Y_0 &= 0.299 I_0 + 0.587 I_1 + 0.144 I_2,\\
+    Y_0 &= 0.299 I_0 + 0.587 I_1 + 0.114 I_2,\\
     Y_1 &= -0.16875 I_0 - 0.33126 I_1 + 0.5 I_2,\\
     Y_2 &= 0.5 I_0 - 0.41869 I_1 - 0.08131 I_2.
 \end{align*}
