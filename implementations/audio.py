@@ -327,16 +327,12 @@ def bits_per_frame(
 def spectral_flatness(a: np.array):
     """
     Measure a signal's `flatness'.
-    Random data (e.g., white noise) is maximally flat (has minimum redundancy).
-    The less noisy the signal, the less flat, the more redundancy, the more to compress.
+    A sine wave typically has lower spectral flatness than white noise.
 
-    >>> signal = np.array(range(100))
-    >>> spectral_flatness(signal).round(5)
-    0.03003
-
-    >>> noise = np.random(100)
-    >>> spectral_flatness(a).round(5)
-    0.03003
+    >>> t = np.arange(22050) / 22050
+    >>> signal = np.sin(2 * np.pi * 220 * t)
+    >>> noise = np.random.default_rng(0).normal(size=t.size)
+    >>> assert spectral_flatness(signal) < spectral_flatness(signal + noise) < spectral_flatness(noise)
 
     """
     # Power Spectral Density (PSD)
