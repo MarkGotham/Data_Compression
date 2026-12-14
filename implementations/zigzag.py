@@ -53,7 +53,7 @@ def get_m_n(a: np.array) -> tuple:
 def transform(
         a: np.array,
         shape: Union[tuple, None] = None,
-        moves_order: list = [right, down_left, down, up_right],
+        moves_order: Union[list, None] = None,
         log_moves: bool = True,
 
 ) -> np.array:
@@ -77,17 +77,17 @@ def transform(
 
     Transform from shape to flat 1:
 
-    >>> zr34 = transform(r34, moves_order=[right, down_left, down, up_right])
+    >>> zr34 = transform(r34)
     >>> zr34
     array([ 1,  2,  5,  9,  6,  3,  4,  7, 10, 11,  8, 12])
 
     Run again to revert to initial shape 1.
 
-    >>> and_back = transform(zr34, shape = (3, 4), moves_order=[right, down_left, down, up_right])
+    >>> and_back = transform(zr34, shape = (3, 4))
     >>> and_back
-    array([[1, 2, 3, 4],
-           [5, 6, 7, 8],
-           [9, 10, 11, 12]], dtype=object)
+    array([[ 1,  2,  3,  4],
+           [ 5,  6,  7,  8],
+           [ 9, 10, 11, 12]])
 
     Re-shape 1:
 
@@ -100,27 +100,28 @@ def transform(
 
     Transform from shape to flat 2:
 
-    >>> zr43 = transform(r43, moves_order=[right, down_left, down, up_right])
+    >>> zr43 = transform(r43)
     >>> zr43
     array([ 1,  2,  4,  7,  5,  3,  6,  8, 10, 11,  9, 12])
 
     Run again to revert to initial shape 2.
 
-    >>> and_back_again = transform(zr43, shape = (4, 3), moves_order=[right, down_left, down, up_right])
+    >>> and_back_again = transform(zr43, shape = (4, 3))
     >>> and_back_again
-    array([[1, 2, 3],
-           [4, 5, 6],
-           [7, 8, 9],
-           [10, 11, 12]], dtype=object)
+    array([[ 1,  2,  3],
+           [ 4,  5,  6],
+           [ 7,  8,  9],
+           [10, 11, 12]])
 
     :param a: a numpy array, size m * n, not necessarily a square.
      If either of the dimensions is 1 then it's transformed to a new shape of dimensions given by `shape`.
      Otherwise, (m != 1m n!= 1) then it's transformed to a flat list, 1 x m*n.
     :param shape: the 2-d dimensions of the array, for use when the input is 1 x n.
-    :param moves_order: The sequence of steps. Adapted within, so list (not tuple) & re-set for each call.
+    :param moves_order: The sequence of steps. A local copy is adapted during the scan.
     :param log_moves: Keep a log of each movement (bool).
     :return: a numpy array either in 1D (length m * n) or of shape m * n as defined above.
     """
+    moves_order = [right, down_left, down, up_right] if moves_order is None else list(moves_order)
     if log_moves:
         logging.basicConfig(filename="zigzag.log", level=logging.INFO)
         logging.info(f"*** Starting log. Starting at top-left position. First move will be {moves_order[0]}.")
@@ -142,7 +143,7 @@ def transform(
     if m == 1:
         convert_shape_to_flat = False
         list_form = a  # given
-        shape_form = np.array([None] * m * n).reshape(shape)  # init ...
+        shape_form = np.empty(shape, dtype=a.dtype)  # init ...
         shape_form[0][0] = list_form[0]  # ... and first value move
         m, n = shape
     elif m > 1:
