@@ -329,6 +329,12 @@ def spectral_flatness(a: np.array):
     Measure a signal's `flatness'.
     A sine wave typically has lower spectral flatness than white noise.
 
+    A zero-power bin gives zero flatness if there is energy elsewhere.
+    Silence has no defined ratio, so return NaN.
+
+    >>> spectral_flatness(np.ones(8))
+    0.0
+    >>> assert np.isnan(spectral_flatness(np.zeros(8)))
     >>> t = np.arange(22050) / 22050
     >>> signal = np.sin(2 * np.pi * 220 * t)
     >>> noise = np.random.default_rng(0).normal(size=t.size)
@@ -337,6 +343,11 @@ def spectral_flatness(a: np.array):
     """
     # Power Spectral Density (PSD)
     sxx = np.abs(np.fft.fft(a))**2
+
+    if not np.any(sxx):
+        return np.nan
+    if np.any(sxx == 0):
+        return 0.0
 
     # geometric mean:
     sxx_geom = np.exp(np.mean(np.log(sxx)))
