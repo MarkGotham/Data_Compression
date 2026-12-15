@@ -87,7 +87,9 @@ but we do not currently implement or test that here.
     - Implement Fletcher's equation for the absolute threshold in quiet.
     - Inputs: a frequency (Hz).
     - Return: the threshold in dB.
-    - Reference implementation: `audio.plot_hearing_threshold`.
+  - Reference implementation: 
+    - Use `audio.hearing_threshold(f)` to calculate the value.
+    - Check the curve with `audio.plot_hearing_threshold(mask=False)`.
 
 - Task 2: Frequency masking (BCERF model)
     - Implement the BCERF spreading-function model for simultaneous masking.
