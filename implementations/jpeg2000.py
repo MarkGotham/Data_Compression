@@ -58,6 +58,54 @@ def ict(rgb: Union[list, tuple]) -> tuple:
 
 # ------------------------------------------------------------------------
 
+def lgt_5_3(a: np.ndarray) -> np.ndarray:
+    """Transform integer columns, storing lowpass then highpass in each output row.
+
+    A single row of samples can also be passed as a 1D array.
+    Mirror the nearest neighbour at each end so both lifting steps have two neighbours.
+
+    >>> x = np.array([3, -1, 2, 4])
+    >>> lgt_5_3(x)
+    array([ 2,  2, -3,  2])
+    >>> np.array_equal(i_lgt_5_3(lgt_5_3(x)), x)
+    True
+    """
+    a = np.asarray(a)
+    if a.ndim not in (1, 2) or not np.issubdtype(a.dtype, np.integer):
+        raise ValueError("Expected a vector or matrix of integer samples.")
+    even, odd = a[::2].astype(np.int64), a[1::2].astype(np.int64)
+    if len(odd) == 0:
+        return even.T
+
+    right = np.minimum(np.arange(len(odd)) + 1, len(even) - 1)
+    high = odd - (even[:len(odd)] + even[right]) // 2
+    low = even + _update_5_3(high, len(even))
+    return np.concatenate((low, high)).T
+
+
+def _update_5_3(high, count):
+    """Compute the same integer correction for the forward and inverse steps."""
+    i = np.arange(count)
+    left = high[np.maximum(i - 1, 0)]
+    right = high[np.minimum(i, len(high) - 1)]
+    return (left + right + 2) // 4
+
+
+def i_lgt_5_3(coeffs: np.ndarray) -> np.ndarray:
+    """Undo the update, then undo the prediction to recover the original pixels."""
+    a = np.asarray(coeffs, dtype=np.int64).T
+    if len(a) < 2:
+        return a.copy()
+    split = (len(a) + 1) // 2
+    low, high = a[:split], a[split:]
+    even = low - _update_5_3(high, split)
+    right = np.minimum(np.arange(len(high)) + 1, split - 1)
+    samples = np.empty_like(a)
+    samples[::2] = even
+    samples[1::2] = high + (even[:len(high)] + even[right]) // 2
+    return samples
+
+
 # Wavelet filter coefficients used by JPEG 2000 for CDF 9/7.
 
 constants_dict = {
