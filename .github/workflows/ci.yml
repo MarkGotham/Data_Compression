@@ -1,0 +1,79 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  # Uncomment for a weekly compatibility check on Monday at 06:00 UTC.
+  # schedule:
+  #   - cron: "0 6 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  tools:
+    name: Check generated notebook content
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Check notebook syntax and local imports
+        run: python tools/scan_imports.py --strict
+      - name: Check tagged Markdown against task files
+        run: python tools/sync_task_text.py --check
+      - name: Check Colab setup cells
+        if: ${{ !cancelled() }}
+        run: python tools/add_setup_cell.py --check
+
+  test:
+    name: Python 3.12 / NumPy ${{ matrix.numpy }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        numpy: ["1.26", "2"]
+    env:
+      MPLBACKEND: Agg
+      NUMPY_VERSION: ${{ matrix.numpy }}
+    defaults:
+      run:
+        shell: bash -el {0}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Pin Python and NumPy before solving the environment
+        run: |
+          sed -E -e 's/^  - python>=3\.11$/  - python=3.12/' \
+                 -e "s/^  - numpy$/  - numpy=$NUMPY_VERSION/" \
+                 environment.yml > ci-environment.yml
+          grep -Fx '  - python=3.12' ci-environment.yml
+          grep -Fx "  - numpy=$NUMPY_VERSION" ci-environment.yml
+      - name: Create the test environment
+        uses: conda-incubator/setup-miniconda@v4
+        with:
+          miniforge-version: latest
+          environment-file: ci-environment.yml
+          activate-environment: Compression
+          auto-activate: false
+      - name: Install and verify test tools
+        id: install
+        run: |
+          python -m pip install pytest nbmake
+          python --version
+          conda list
+          python -m pip check
+          python - <<'PY'
+          import os, sys, numpy
+          assert sys.version_info[:2] == (3, 12), sys.version
+          assert numpy.__version__.startswith(os.environ["NUMPY_VERSION"] + "."), numpy.__version__
+          PY
+      - name: Run implementation doctests
+        run: python -m pytest --doctest-modules implementations -q
+      - name: Run every notebook even if doctests failed
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: python -m pytest --nbmake --nbmake-timeout=600 -q *.ipynb
