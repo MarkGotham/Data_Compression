@@ -21,7 +21,7 @@ def brightness(
         rgb_weights: tuple = rgb_weights_1
 ) -> float:
     """
-    Calculate luminance from rgb.
+    Calculate luma from encoded RGB values, keeping the input's numeric range (0-255).
 
     >>> brightness((200, 100, 200))
     128.48
@@ -31,9 +31,13 @@ def brightness(
     >>> brightness((200, 100, 200), rgb_weights_2)
     141.3
 
+    Strictly, "luma" is the correct term,
+    the function name "brightness" is a pedagogical colloquialism.
+    This name may change depending on classroom experience.
+
     :param rgb: a tuple with three values for r, g, and b
     :param rgb_weights: a tuple with three values for the r, g, and b weightings
-    :return: float for the combined, weighted luminance.
+    :return: float for the combined, weighted luma.
     """
     r, g, b = rgb
     r_weight, g_weight, b_weight = rgb_weights
@@ -47,7 +51,7 @@ def c_b(
         k_b: float = rgb_weights_1[2]
 ) -> float:
     """
-    Calculate the blue chrominance component from B and luminance values.
+    Calculate the blue chrominance component from B and luma values.
     >>> c_b(1, brightness((0, 0, 1)))
     0.5
     """
@@ -60,7 +64,7 @@ def c_r(
         k_r: float = rgb_weights_1[0]
 ):
     """
-    Calculate the red chrominance component from R and luminance values.
+    Calculate the red chrominance component from R and luma values.
     >>> c_r(1, brightness((1, 0, 0)))
     0.5
     """
@@ -348,11 +352,11 @@ def mb_to_luma_cb_cr(
 ):
     """
     For any 16x16 RGB array,
-    Return luminance values (16x16)
+    Return luma values (16x16)
     and two 8×8 blocks of chrominance samples (sampling every other value).
 
     >>> three_returns = mb_to_luma_cb_cr(test_array)
-    >>> len(three_returns[0])  # luminance
+    >>> len(three_returns[0])  # luma
     16
 
     >>> len(three_returns[1])  # c_b
@@ -364,11 +368,13 @@ def mb_to_luma_cb_cr(
     >>> three_returns[1][0] is three_returns[1][1]
     False
 
-    If `luma_only`, the only return the luma array.
+    If `luma_only`, return only the luma array.
     >>> one_return = mb_to_luma_cb_cr(test_array, luma_only=True)
-    >>> len(one_return)  # luminance
+    >>> len(one_return)  # luma
     16
     """
+    assert macro_block.max() <= 255 and macro_block.min() >= 0
+
     luma_block = []
     for i in macro_block:
         luma_block.append([brightness(x) for x in i])
