@@ -20,7 +20,7 @@ def simple_sin(
 ):
     """
     >>> s = simple_sin(1, 100, 0.0325)
-    >>> np.isclose(s, 1)
+    >>> bool(np.isclose(s, 1))
     True
 
     :param a: amplitude
@@ -115,7 +115,7 @@ def plot_signal(
     plt.ylabel('Amplitude', fontsize=axis_label_size)
     plt.axis('tight')
     plt.grid()
-    plt.xlim(time_array[0], time_array[plot_range])
+    plt.xlim(time_array[0], time_array[plot_range - 1])
     plt.legend(loc='upper right', shadow=False, fontsize=legend_label_size)
 
     if plot_components:
@@ -129,7 +129,7 @@ def plot_signal(
         plt.ylabel('Amplitude', fontsize=axis_label_size)
         plt.axis('tight')
         plt.grid()
-        plt.xlim(time_array[0], time_array[plot_range])
+        plt.xlim(time_array[0], time_array[plot_range - 1])
 
     plt.xlabel('Time (seconds)', fontsize=axis_label_size)
     plt.legend(loc='upper right', shadow=False, fontsize=legend_label_size)
@@ -146,7 +146,7 @@ sr = 22050  # sample rate
 # sr /= 2   # Try halving the sample rate here
 T = 1.0     # total time in seconds
 hz = 440
-time_array = np.linspace(0, T, int(T * sr))  # from 0 to T with T*sr increments
+time_array = np.arange(int(T * sr)) / sr
 
 
 def run():
@@ -159,7 +159,7 @@ def run():
 
 def quick_fft(
         composite: Union[np.array, None] = None,
-        plot_proportion: float = 0.05,
+        plot_proportion: float = 0.1,
         write_not_show: bool = True,
         write_path: Union[Path, str] = THIS_DIR / "plots" / "dft.pdf"
 ) -> None:
@@ -168,20 +168,21 @@ def quick_fft(
 
     :param composite: The signal. If none, then it creates a demo from hard coded values.
     :param plot_proportion: a float, greater than 0 and leq 1. E.g.,
-    if 1 then return full results (at least after the abs),
-    if 0.5 then return half removing the symmetry.
+    Fraction of the one-sided spectrum to display (1 shows all frequencies).
     If outside the range 0-1, then raise ValueError.
     :param write_not_show: Chose between saving and showing.
     :param write_path: If writing/saving, choose a file location and name.
     :return: None (plot)
     """
-    if not composite:
+    if composite is None:
         fp = fundamental_w_partials(fundamental=100, multiples=[1, 2, 3, 4, 5, 6, 7])
         composite = composite_signal(time_array, overtone_magnitude_dict=fp)
 
-    X = np.fft.fft(composite)
-    X_mag = np.absolute(X)
-    f = np.linspace(0, sr, len(X_mag))
+    n = len(composite)
+    f = np.fft.rfftfreq(n, d=1 / sr)
+    X_mag = np.abs(np.fft.rfft(composite)) / n
+    # Combine the positive and negative frequencies, except DC and Nyquist.
+    X_mag[1:(n + 1) // 2] *= 2
 
     plt.figure(figsize=(10, 6))
 
@@ -191,7 +192,7 @@ def quick_fft(
         raise ValueError("The `plot_proportion` must be Greater than nought and less than or equal to 1.")
 
     axis_label_size = 14
-    plt.ylabel('FFT Amplitude $|X(freq)|$', fontsize=axis_label_size)
+    plt.ylabel('Amplitude', fontsize=axis_label_size)
     plt.xlabel('Frequency, $Hz$', fontsize=axis_label_size)
 
     plt.grid()
