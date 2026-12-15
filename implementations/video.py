@@ -207,92 +207,54 @@ def make_test_array_log():
     return test_array
 
 
-def logarithmic_search_2d_demo() -> tuple:
+def logarithmic_search(scores: np.ndarray, trace=None) -> tuple:
+    """Search a square grid of match scores.
+    Higher scores are better.
+
+    If supplied, trace records (step, best position) after each round.
+
+    >>> rounds = []
+    >>> logarithmic_search(make_test_array_log(), rounds)
+    (4, 15)
+    >>> rounds
+    [(4, (4, 8)), (4, (4, 12)), (4, (4, 12)), (2, (4, 14)), (2, (4, 14)), (1, (4, 15))]
     """
-    A demonstration of the two-dimensional logarithmic search
-    for two 17x17 arrays, starting at the central note (9, 9).
-    We start at the central node, and step size 8,
-    reducing the search area in each step until we get down to one node.
-    Return the best match coordinate as an (m, n) tuple.
+    if scores.ndim != 2 or not scores.size or scores.shape[0] != scores.shape[1]:
+        raise ValueError("Expected a non-empty square grid.")
+    d = len(scores) - 1
+    centre = (len(scores) // 2, len(scores) // 2)
+    step = 1
+    while 2 * step <= d / 4:
+        step *= 2
+    seen = {centre}
+
+    while True:
+        row, col = centre
+        best = centre
+        for i, j in ((row - step, col), (row + step, col),
+                     (row, col - step), (row, col + step)):
+            candidate = (min(d, max(0, i)), min(d, max(0, j)))
+            if candidate in seen:
+                continue
+            seen.add(candidate)
+            if scores[candidate] > scores[best]:
+                best = candidate
+        if trace is not None:
+            trace.append((step, best))
+        if step == 1:
+            return best
+        if best == centre:
+            step //= 2
+        centre = best
+
+
+def logarithmic_search_2d_demo() -> tuple:
+    """Start at (8, 8) with step 4 on the example grid.
 
     >>> logarithmic_search_2d_demo()
     (4, 15)
-
     """
-    test_array = make_test_array_log()
-    reference_array = np.ones((17, 17))
-    assert test_array.shape == reference_array.shape
-    m, n = test_array.shape
-
-    s = int(
-        2 ** (
-            np.floor(
-                np.log2(
-                    m / 2
-                )
-            ) - 1
-        )
-    )
-
-    a = int(m / 2)
-    b = int(n / 2)
-    ref_coord = (a, b)
-    min_diff = np.abs(
-        test_array[a, b] - reference_array[a, b]
-    )
-
-    while s > 1:  # For s > 1, search 4 locations
-        new_coord = None
-        a, b = ref_coord
-
-        for this_coord in (
-                # Four in diamond shape around central point:
-                (a + s, b),
-                (a - s, b),
-                (a, b + s),
-                (a, b - s)
-        ):
-            diff = np.abs(
-                test_array[
-                    this_coord[0], this_coord[1]
-                ] - reference_array[
-                    this_coord[0], this_coord[1]
-                ]
-            )
-            if diff < min_diff:
-                min_diff = diff
-                new_coord = (this_coord[0], this_coord[1])
-
-        if new_coord:
-            ref_coord = new_coord
-        else:
-            s = int(s/2)  # shrink area
-
-    # s = 1, search 8 locations
-    for this_coord in (
-            # Four diamond as before:
-            (a + 1, b),
-            (a - 1, b),
-            (a, b + 1),
-            (a, b - 1),
-            # Four corners only this time:
-            (a + 1, b + 1),
-            (a - 1, b - 1),
-            (a - 1, b + 1),
-            (a + 1, b - 1)
-    ):
-        diff = np.abs(
-            test_array[
-                this_coord[0], this_coord[1]
-            ] - reference_array[
-                this_coord[0], this_coord[1]
-            ]
-        )
-        if diff < min_diff:
-            min_diff = diff
-            ref_coord = (this_coord[0], this_coord[1])  # Note: no more s updates.
-
-    return ref_coord
+    return logarithmic_search(make_test_array_log())
 
 
 if __name__ == "__main__":
