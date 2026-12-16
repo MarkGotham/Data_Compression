@@ -373,8 +373,7 @@ def make_h4(norm: bool = True) -> np.array:
 
     Check on one position that should be sqrt(1/2).
 
-    >>> np.isclose(hn_4[2][0] ** 2, 0.5)
-    True
+    >>> assert np.isclose(hn_4[2][0] ** 2, 0.5)
 
     >>> hn_4 = make_h4(norm=False)
     >>> hn_4

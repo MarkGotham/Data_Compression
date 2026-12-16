@@ -122,6 +122,8 @@ def array_subtraction(
     array([[-1,  0],
            [ 1,  2]])
     """
+    if np.issubdtype(a.dtype, np.unsignedinteger):
+        a = a.astype(np.int64)  # allow negative differences for unsigned pixels
     return a - n
 
 

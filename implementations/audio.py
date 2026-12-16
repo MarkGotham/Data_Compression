@@ -318,10 +318,14 @@ bit_rates = [  # kbit/s
 
 def bits_per_frame(
         bit_rate: int = bit_rates[0],
-        samples_per_frame: int = 1000,  # TODO
+        samples_per_frame: int = 1000,
         sampling_rate: int = sampling_rates[0],
 ) -> float:
-    return bit_rate * samples_per_frame / sampling_rate
+    """Average bits per frame at the given rate in kbit/s.
+
+    The example uses 1,000 samples per frame. Set this to suit your codec.
+    """
+    return bit_rate * 1000 * samples_per_frame / sampling_rate
 
 
 def spectral_flatness(a: np.array):

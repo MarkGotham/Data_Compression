@@ -69,17 +69,17 @@ def entropy(prob_list: list):
     The entropy of a discrete random variable X.
 
     >>> prob_list_1 = [1/6] * 3 + [1/8] * 4
-    >>> entropy(prob_list_1)
-    2.792481250360578
+    >>> assert np.isclose(entropy(prob_list_1), 2.792481250360578)
 
     >>> prob_list_2 = [1/12] * 6 + [1/4] * 2
-    >>> entropy(prob_list_2) == entropy(prob_list_1)
-    True
+    >>> assert np.isclose(entropy(prob_list_2), entropy(prob_list_1))
 
     :param prob_list: A list of probabilities p(x) that sum to 1.
     """
-    assert np.isclose(sum(prob_list), 1)
-    return -sum([px * np.log2(px) for px in prob_list])
+    if any(p < 0 for p in prob_list) or not np.isclose(sum(prob_list), 1):
+        raise ValueError("Probabilities must be non-negative and sum to 1.")
+    # By convention, a zero-probability event contributes zero bits.
+    return -sum(p * np.log2(p) for p in prob_list if p > 0)
 
 
 if __name__ == "__main__":

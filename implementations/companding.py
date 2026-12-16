@@ -31,20 +31,20 @@ def mu_law_encode(
         mu: int = 255,
         in_upper: int = 8191,
         in_lower: int = -8192,
-        out_upper: int = 255,
-        out_lower: int = -256,
+        out_upper: int = 127,
+        out_lower: int = -128,
 ) -> int:
     """
-    The mu-law is a subtler and more standardised form of companding.
+    A simplified mu-law quantiser, mapping signed 14-bit samples to signed 8-bit by default.
 
     >>> mu_law_encode(5000)
-    232
+    115
 
     :param x: A signed integer value for the sample, between `in_upper` and `in_lower`.
     :param mu: An integer, 255 by default.
     :param in_upper: Upper value of the input (e.g., 8191 for 14-bit data).
     :param in_lower: Lower value of the input.
-    :param out_upper: Upper value of the output (e.g., 255 for 8-bit data).
+    :param out_upper: Upper value of the output (e.g., 127 for signed 8-bit data).
     :param out_lower: Lower value of the output.
     """
 
@@ -52,14 +52,14 @@ def mu_law_encode(
         return 0
     elif x < 0:
         if x < in_lower:
-            raise ValueError(f"x (currently {x} must be greater than {in_lower}")
+            raise ValueError(f"x (currently {x}) must be at least {in_lower}")
         else:
-            norm = x / in_lower  # norm to the interval [−1, +1]
+            norm = x / in_lower  # magnitude in [0, 1]
     elif x > 0:
         if x > in_upper:
-            raise ValueError(f"x (currently {x} must be less than {in_upper}")
+            raise ValueError(f"x (currently {x}) must be at most {in_upper}")
         else:
-            norm = x / in_upper  # norm to the interval [−1, +1]
+            norm = x / in_upper  # magnitude in [0, 1]
 
     log_exp = np.log(1 + (mu * np.abs(norm))) / np.log(1 + mu)
 
