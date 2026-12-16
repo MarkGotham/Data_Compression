@@ -19,7 +19,7 @@ and corresponding broadly to the colours we know as "red", "green", and "blue" (
     - Reference implementation: `rgb_theory.plot_resp()`
 2. Type: Model data 
    - Task:
-     - Retrieve data for RGB sensitivity. For example, the `./linss2_10e_1.csv` file
+     - Retrieve data for RGB sensitivity. For example, the `implementations/data/rgb.csv` file
      provided has cone sensitivity data from [Stockman & Sharpe (2000)](http://cvrl.ucl.ac.uk/cones.htm):
        - Source: Stockman & Sharpe (2000)
          - “Description: 2-deg fundamentals based on the Stiles Burch 10-deg CMFs (adjusted to 2-deg)” 

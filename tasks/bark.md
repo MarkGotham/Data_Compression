@@ -86,7 +86,7 @@ $$
 - Bonus: add one or more lines of best fit.
 - Reference implementation:
     `audio.plot_bark()` for one with 'error bars', or `audio.plot_bark_models()` for several forms.
-    Use the data provided in `data/bark.csv` and load it with `audio.bark_data`.
+    Use the data provided in `implementations/data/bark.csv` and load it with `audio.bark_data`.
 
 
 ## Also on this repository

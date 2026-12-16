@@ -16,7 +16,7 @@ and $A$ is an $N$x$N$ matrix with coefficients
 
 $a_{i,j} = \frac{1}{\sqrt{N}} e^{- i \frac{2\pi}{N} ij}$.
 
-For example, where $N=4$s:
+For example, where $N=4$:
 $$
     {\bf A} = \frac{1}{\sqrt{4}} \begin{pmatrix}
     1 & 1 & 1 & 1\\
@@ -34,9 +34,9 @@ $$
      - import: only `numpy`
      - args: only `n` (`n=4` in this example).
   2. Now take your answer to part 1 of this task and modify it to take in a signal `x` of length `n` and return the DFT. 
-     - Hint: use x[i]
+     - Hint: for row `i`, sum `A[i, j] * x[j]` over `j`.
   3. Finally, write a combined function that computes the DFT, including an internal step for matrix `A`. 
-     - Hint: use `np.dot(x, square_dft_matrix(n))`
+     - Hint: use `np.dot(square_dft_matrix(n), x)`
 - Reference implementations:
   1. `fourier.square_dft_matrix()`
   2. `fourier.dft_dot_product_steps()`

@@ -21,7 +21,7 @@ which a suitable encoder can compress and store efficiently.
     - a local copy of the library (`pip install PyWavelets` or `conda install pywavelets` and `import pywt`)
 - Bonus:
   - Implement (re-create) one or more wavelets from scratch.
-  - Demonstrate the properties of a given wavelet (e.g., integral sum to 0). 
+  - Demonstrate the properties of a given wavelet (e.g., the integral over the whole wavelet is 0).
 
 
 ## Also on this repository

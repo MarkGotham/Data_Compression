@@ -1,6 +1,6 @@
 ## Background
 
-Probably the simplest type of Wavelet is the co-called 'Haar'.
+Probably the simplest wavelet is the so-called 'Haar'.
 Unlike most, this is not a continuous function as the value is either 0, 1 or -1.
 The Haar mother wavelet is as follows:
 
@@ -73,7 +73,7 @@ $$
 
 ## Haar matrix decomposition
 
-The Haar matrix can be decomposed by computing averages and differences.
+The Haar matrix can be decomposed by computing scaled sums and differences.
 For all $N$ powers of $2$, let
 $$
     \Delta_N = \frac{1}{\sqrt{2}} \begin{pmatrix}
@@ -168,9 +168,9 @@ where $a = b = c = \frac{1}{\sqrt{2}}$.
 
 Let these three constituent matrices be ${\bf C}$, ${\bf B}$, and ${\bf A}$.
 The product should be read from right to left: ${\bf H}_8 = {\bf C}{\bf B}{\bf A}$:
-1. First, ${\bf A}$ computes the four averages of adjacent points, and keeps their differences in order to remain reversible.
-2. Second, ${\bf B}$ does the same as ${\bf A}$, but only for the four averages (leaving the differences untouched), thus creating two more differences.
-3. Finally, ${\bf C}$ computes the average of the remaining two averages, to get one final average and seven other differences.
+1. First, ${\bf A}$ computes the four scaled sums of adjacent points, and keeps their scaled differences in order to remain reversible.
+2. Second, ${\bf B}$ does the same as ${\bf A}$, but only for the four scaled sums (leaving the differences untouched), thus creating two more differences.
+3. Finally, ${\bf C}$ computes the scaled sum of the remaining two values, to get one overall coefficient and seven other differences.
 
 
 ## Task
@@ -178,6 +178,6 @@ The product should be read from right to left: ${\bf H}_8 = {\bf C}{\bf B}{\bf A
 - Type: Implementation
 - Task:
     Implement the examples above for ${\bf H}_2$ and ${\bf H}_8$.
-    Create the identity matrix (${\bf I}_N$) for scratch.
+    Create the identity matrix (${\bf I}_N$) from scratch
     and use `np.kron` for the Kronecker product ($\otimes$).
-- Reference implementation: `haar.h_2`, `haar.h_8` etc.
+- Reference implementation: `haar.h_2_norm` and `haar.h_8_norm` for the normalised matrices above.

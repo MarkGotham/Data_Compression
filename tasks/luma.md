@@ -37,6 +37,10 @@ $$
 \end{align*}
 $$
 
+With RGB in 0–1, luma is in 0–1 and chroma in −0.5 to 0.5.
+With 8-bit RGB, the same formulae give values 255 times as large.
+Here we keep chroma signed, so grey gives zero on both channels.
+
 ## Task
 
 - Type: Implementation
@@ -45,7 +49,7 @@ $$
   - Experiment with alternative weightings, using the same weights for luma and chrominance.
   - Import a real image (e.g., from `skimage`), take a 16x16 array and apply this transform.
   Return both luma values (a 16x16 array)
-  and two 8×8 blocks of chrominance samples (sampling every other value).
+  and two 8×8 blocks of chrominance samples (sampling every other row and column).
 - Reference implementation:
     `luma.brightness`,
     `luma.c_b`,

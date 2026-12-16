@@ -5,6 +5,10 @@ One way to encode colour images is with:
 - 'RGB' values for each pixel, registering the relative strength of red (R), green (G), and blue (B).  
 
 
+The cat image uses integers from 0 to 255. Divide by 255 to work on
+the same 0–1 scale as `rgb2gray`. Keep the fractions when weighting
+the channels so you don't lose them before adding them up.
+
 ## Task
 
 1. Type: Explore
