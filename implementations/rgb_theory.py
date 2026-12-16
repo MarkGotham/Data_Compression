@@ -40,7 +40,7 @@ def plot_resp(
     stop: int = 700,
     num: int = 100,
     reference_lines: bool = False,
-    write_not_show: bool = True,
+    write_not_show: bool = False,
     write_path: Path = THIS_DIR / "plots" / "rgb_theory.pdf",
 ):
     """
@@ -51,7 +51,7 @@ def plot_resp(
     :param stop: Wavelength value to stop at, in nm.
     :param num: Increment / step for making the np.linspace.
     :param reference_lines: include gridlines for each mu value (x3).
-    :param write_not_show: If True (default), write, using the `write_path`. If False, then show.
+    :param write_not_show: Show by default. Set to True to save to `write_path`.
     :param write_path: Path and file name to write to.
     """
 

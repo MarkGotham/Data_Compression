@@ -19,7 +19,7 @@ def plot_wavelength(
     max_fq: int = 20000,
     vel: int = speed_of_sound,
     reference_lines: bool = False,
-    write_not_show: bool = True,
+    write_not_show: bool = False,
     write_path: Path = THIS_DIR / "plots" / "wavelength.pdf",
 ) -> None:
     """
@@ -29,7 +29,7 @@ def plot_wavelength(
     :param max_fq: The maximum frequency of the sound wave (in Hz, default = 20000)
     :param vel: A velocity. Defaults to the `speed_of_sound` (343m/s)
     :param reference_lines: include gridlines for 20 and 20,000Hz, and the equivalent wavelengths.
-    :param write_not_show: If True (default), write, using the `write_path`. If False, then show.
+    :param write_not_show: Show by default. Set to True to save to `write_path`.
     :param write_path: Path and file name to write to.
     """
     # Frequency range from 20 to 20,000 Hz

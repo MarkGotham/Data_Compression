@@ -71,7 +71,7 @@ def plot_tonotopic(
     basilar_length: Union[int, float] = 30,
     increment: int = 1,
     reference_lines: bool = True,
-    write_not_show: bool = True,
+    write_not_show: bool = False,
     write_path: Path = THIS_DIR / "plots" / "tonotopic.pdf",
 ) -> None:
     """
@@ -82,7 +82,7 @@ def plot_tonotopic(
     :param basilar_length: Fixed length of the basilar membrane (in mm, default 30)
     :param increment: For making the array. Default 1.
     :param reference_lines: include gridlines for 20 and 20,000 Hz.
-    :param write_not_show: If True (default), write, using the `write_path`. If False, then show.
+    :param write_not_show: Show by default. Set to True to save to `write_path`.
     :param write_path: Path and file name to write to.
     """
 

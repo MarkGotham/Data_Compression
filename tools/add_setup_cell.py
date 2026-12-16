@@ -63,6 +63,13 @@ def main():
         text = setup_source(ext)
 
         existing = [c for c in cells if TAG in c.get("metadata", {}).get("tags", [])]
+        if not existing:
+            # A notebook editor may have dropped the tag from an otherwise intact setup cell.
+            for cell in cells:
+                if cell["cell_type"] == "code" and nbio.source_text(cell).strip() == text.strip():
+                    cell.setdefault("metadata", {}).setdefault("tags", []).append(TAG)
+                    existing.append(cell)
+                    break
         if existing:
             nbio.set_source(existing[0], text)
         else:

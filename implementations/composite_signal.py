@@ -82,7 +82,7 @@ def plot_signal(
         plot_proportion: float = 0.1,
         overtone_magnitude_dict: Union[dict, None] = None,
         plot_components: bool = True,
-        write_not_show: bool = True,
+        write_not_show: bool = False,
         write_path: Union[Path, str] = THIS_DIR / "plots" / "composite.pdf"
 ) -> None:
     """
@@ -92,7 +92,7 @@ def plot_signal(
     :param plot_proportion: how much of the sample to plot. Float, default 0.1 (i.e., 10%).
     :param overtone_magnitude_dict: see `fundamental_w_partials` above
     :param plot_components: if True, Create a second subplot with the signal and components shown separately.
-    :param write_not_show: Chose between saving and showing.
+    :param write_not_show: Show by default. Set to True to save to `write_path`.
     :param write_path: If writing/saving, chose a file location and name.
     :return: None (plot)
     """
@@ -160,7 +160,7 @@ def run():
 def quick_fft(
         composite: Union[np.array, None] = None,
         plot_proportion: float = 0.1,
-        write_not_show: bool = True,
+        write_not_show: bool = False,
         write_path: Union[Path, str] = THIS_DIR / "plots" / "dft.pdf"
 ) -> None:
     """
@@ -170,7 +170,7 @@ def quick_fft(
     :param plot_proportion: a float, greater than 0 and leq 1. E.g.,
     Fraction of the one-sided spectrum to display (1 shows all frequencies).
     If outside the range 0-1, then raise ValueError.
-    :param write_not_show: Chose between saving and showing.
+    :param write_not_show: Show by default. Set to True to save to `write_path`.
     :param write_path: If writing/saving, choose a file location and name.
     :return: None (plot)
     """

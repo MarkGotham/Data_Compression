@@ -15,7 +15,7 @@ def plot_rgb_csv(
     file_path: Union[str, Path] = THIS_DIR / "data" / "rgb.csv",
     x_label: Union[str, None] = r"Wavelength $\lambda$",
     y_labels: Union[list, None] = None,
-    write_not_show: bool = True,
+    write_not_show: bool = False,
     write_path: Union[Path, str] = THIS_DIR / "plots" / "rgb_data.pdf"
 ) -> None:
     r"""
@@ -25,7 +25,7 @@ def plot_rgb_csv(
     :param file_path: Path to the CSV file (Path or str). Default provided.
     :param x_label: Label for the x-axis (str, optional). Default provided is "Wavelength $\lambda$".
     :param y_labels: List of labels for the y-axes (List[str], optional). Default given as ["R", "G", "B"].
-    :param write_not_show: If True (default), write, using the `write_path`. If False, then show.
+    :param write_not_show: Show by default. Set to True to save to `write_path`.
     :param write_path: Path and file name to write to.
     """
 
