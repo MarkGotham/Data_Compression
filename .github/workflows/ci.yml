@@ -24,7 +24,7 @@ jobs:
           python-version: "3.12"
       - name: Check notebook syntax and local imports
         run: python tools/scan_imports.py --strict
-      - name: Check tagged Markdown against task files
+      - name: Check task text and reference examples
         run: python tools/sync_task_text.py --check
       - name: Check Colab setup cells
         if: ${{ !cancelled() }}
@@ -53,6 +53,10 @@ jobs:
                  environment.yml > ci-environment.yml
           grep -Fx '  - python=3.12' ci-environment.yml
           grep -Fx "  - numpy=$NUMPY_VERSION" ci-environment.yml
+          # Recent imagecodecs releases require NumPy 2.
+          if [[ "$NUMPY_VERSION" == "1.26" ]]; then
+            sed -i '/^  - numpy=1[.]26$/a\  - imagecodecs=2024.12.30' ci-environment.yml
+          fi
       - name: Create the test environment
         uses: conda-incubator/setup-miniconda@v4
         with:
